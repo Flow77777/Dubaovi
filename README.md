@@ -1,5 +1,8 @@
 # 🎙️ Dubaovi — Dublar vídeo em Português (Brasil)
 
+[⬇️ **BAIXAR APK PARA ANDROID**](https://github.com/Flow77777/Dubaovi/releases/download/v1.0.0/dubaovi-v1.0.0.apk)
+· [Página de Releases](https://github.com/Flow77777/Dubaovi/releases)
+
 Duble qualquer vídeo em **pt-BR** com **voz clonada**, **natural** e **sincronizada** —
 igual ao [Drefly Dub Video](https://tools.drefly.pro/pt/dub-video), mas **sem demora**:
 nada de upload lento e fila; o processamento é otimizado (Whisper int8, tradução
@@ -26,8 +29,18 @@ Tudo roda **no seu aparelho**: Whisper (transcrição) + Kokoro-82M (voz neural 
 A primeira dublagem baixa os modelos de IA (~200 MB); depois é instantâneo.
 
 ### Opção 2 — APK Android (recomendado)
-O APK é gerado automaticamente pelo GitHub Actions a cada push:
-**Actions → Build APK → baixar `dubaovi-apk`** (ou compile no Android Studio).
+
+📲 **[BAIXAR DUBAOVI-V1.0.0.APK](https://github.com/Flow77777/Dubaovi/releases/download/v1.0.0/dubaovi-v1.0.0.apk)**
+(~13 MB, debug, Android 8.0+) — ou veja todos os arquivos em
+[Releases](https://github.com/Flow77777/Dubaovi/releases/tag/v1.0.0).
+
+**Instalação:** baixe o arquivo no celular → abra → toque em **Instalar**
+(se pedir, autorize "instalar apps desconhecidos" uma vez) → abra o app →
+escolha o vídeo → **Dublar agora**.
+
+Cada push no repositório recompila e **atualiza essa mesma release**
+(`Actions → Build APK`), então o link acima é sempre a versão mais recente.
+Você também pode compilar no Android Studio (instruções abaixo).
 
 No app, escolha o motor:
 - **Servidor ⚡** — envia o vídeo ao motor Python (clonagem real de voz). Informe a URL do backend (emulador: `http://10.0.2.2:8000`; celular físico: IP do PC/servidor).

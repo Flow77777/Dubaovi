@@ -63,6 +63,8 @@ jobs:
           tag_name: v1.0.0
           name: "Dubaovi v1.0.0 — Dublagem pt-BR"
           files: dubaovi-v1.0.0.apk
+          allowUpdates: true
+          make_latest: true
           generate_release_notes: true
           body: |
             ## 🎙️ Dubaovi v1.0.0 — Dublar vídeo em Português (Brasil)
