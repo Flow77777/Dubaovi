@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -51,3 +53,29 @@ jobs:
           name: dubaovi-apk
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 90
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk dubaovi-v1.0.0.apk && ls -la dubaovi-v1.0.0.apk
+
+      - name: Publish GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: "Dubaovi v1.0.0 — Dublagem pt-BR"
+          files: dubaovi-v1.0.0.apk
+          generate_release_notes: true
+          body: |
+            ## 🎙️ Dubaovi v1.0.0 — Dublar vídeo em Português (Brasil)
+
+            Baixe o **`dubaovi-v1.0.0.apk`**, instale no celular e duble qualquer vídeo em pt-BR com voz clonada, continuação de voz e sincronia perfeita.
+
+            ### Como instalar
+            1. Baixe o APK abaixo
+            2. Abra o arquivo no celular e toque em **Instalar** (autorize "fontes desconhecidas" se pedir)
+            3. Escolha o vídeo e toque em **Dublar agora**
+
+            ### Modos
+            - **Servidor ⚡** — clonagem real de voz (informe a URL do motor Python)
+            - **No aparelho** — 100% offline com a voz pt-BR do sistema
+
+            > App web também disponível em `web/index.html` (funciona no navegador, sem instalar).
