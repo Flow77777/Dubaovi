@@ -116,7 +116,8 @@ class DubEngine(private val ctx: Context) {
 
     private suspend fun ensureTts(): TextToSpeech = suspendCancellableCoroutine { cont ->
         if (tts != null) { cont.resume(tts!!); return@suspendCancellableCoroutine }
-        val t = TextToSpeech(ctx) { status ->
+        lateinit var t: TextToSpeech
+        t = TextToSpeech(ctx) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 t.language = Locale("pt", "BR")
                 tts = t; cont.resume(t)

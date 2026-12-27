@@ -268,7 +268,7 @@ fun StepResult(vm: DubViewModel, engine: DubEngine) {
     if (res != null) {
         val player = remember { ExoPlayer.Builder(ctx).build() }
         DisposableEffect(Unit) { onDispose { player.release() } }
-        LaunchedEffect(res) { player.setMediaItem(MediaItem.fromUri(File(res.dubbedVideoPath).toURI())); player.prepare() }
+        LaunchedEffect(res) { player.setMediaItem(MediaItem.fromUri(Uri.fromFile(File(res.dubbedVideoPath)))); player.prepare() }
         AndroidView(factory = { c -> PlayerView(c).apply { this.player = player; useController = true } },
             modifier = Modifier.fillMaxWidth().height(220.dp))
         Spacer(Modifier.height(12.dp))
