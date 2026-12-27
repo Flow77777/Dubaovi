@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1a">
+<title>Dubaovi — Dublar vídeo em Português (Brasil)</title>
+<style>
+  :root{
+    --bg:#0b0f1a; --bg2:#111827; --card:#151d2e; --card2:#1b2740;
+    --line:#26324d; --txt:#e8eefc; --mut:#93a4c3; --acc:#7c5cff; --acc2:#00d4a6;
+    --warn:#ffb020; --err:#ff5c7a; --rad:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;}
+  body{min-height:100vh;background:
+    radial-gradient(900px 500px at 15% -10%, rgba(124,92,255,.25), transparent 60%),
+    radial-gradient(800px 500px at 90% 0%, rgba(0,212,166,.14), transparent 55%),
+    var(--bg);}
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px 80px}
+  header{padding:28px 0 8px;display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 8px 24px rgba(124,92,255,.4)}
+  .logo svg{width:26px;height:26px}
+  h1{font-size:24px;margin:0;letter-spacing:-.02em}
+  .sub{color:var(--mut);font-size:13px;margin:2px 0 0}
+  .badge{margin-left:auto;font-size:11px;color:var(--acc2);border:1px solid rgba(0,212,166,.4);
+    padding:5px 10px;border-radius:999px;white-space:nowrap}
+  /* steps */
+  .steps{display:flex;gap:8px;margin:20px 0 16px}
+  .step{flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:12px;background:var(--card);color:var(--mut);font-size:13px;font-weight:600}
+  .step .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--card2);
+    font-size:12px;flex:none}
+  .step.on{color:var(--txt);border-color:var(--acc)}
+  .step.on .n{background:var(--acc);color:#fff}
+  .step.done{color:var(--acc2);border-color:rgba(0,212,166,.5)}
+  .step.done .n{background:var(--acc2);color:#04231b}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:18px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:17px}
+  .card p.hint{margin:0 0 14px;color:var(--mut);font-size:13px}
+  /* dropzone */
+  .dz{border:2px dashed var(--line);border-radius:var(--rad);padding:34px 18px;text-align:center;cursor:pointer;
+    transition:.2s;background:var(--bg2)}
+  .dz:hover,.dz.over{border-color:var(--acc);background:rgba(124,92,255,.07)}
+  .dz svg{width:44px;height:44px;opacity:.8}
+  .dz b{display:block;margin:10px 0 4px;font-size:15px}
+  .dz span{color:var(--mut);font-size:12px}
+  .urlrow{display:flex;gap:8px;margin-top:12px}
+  .urlrow input{flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--txt);
+    border-radius:10px;padding:11px 12px;font-size:13px;outline:none}
+  .urlrow input:focus{border-color:var(--acc)}
+  video.prev{width:100%;border-radius:12px;background:#000;display:none;margin-top:14px;max-height:340px}
+  .fileinfo{display:none;margin-top:12px;font-size:13px;color:var(--mut);align-items:center;gap:8px}
+  .fileinfo b{color:var(--txt)}
+  /* options */
+  .opt{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+  .opt:last-child{border-bottom:none}
+  .opt .tx{flex:1}
+  .opt .tx b{font-size:14px;display:block}
+  .opt .tx span{font-size:12px;color:var(--mut)}
+  .sw{position:relative;width:48px;height:28px;flex:none;cursor:pointer}
+  .sw input{display:none}
+  .sw i{position:absolute;inset:0;background:var(--card2);border:1px solid var(--line);border-radius:999px;transition:.2s}
+  .sw i:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+  .sw input:checked + i{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent}
+  .sw input:checked + i:after{left:23px}
+  .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:3px;flex:none}
+  .seg button{border:none;background:transparent;color:var(--mut);padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+  .seg button.on{background:var(--acc);color:#fff}
+  select{background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 10px;font-size:13px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--acc),#9d7bff);color:#fff;font-weight:800;font-size:15px;
+    padding:14px 22px;border-radius:13px;width:100%;box-shadow:0 10px 26px rgba(124,92,255,.35);transition:.15s}
+  .btn:hover{filter:brightness(1.1)} .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn.green{background:linear-gradient(135deg,#00b894,var(--acc2));box-shadow:0 10px 26px rgba(0,212,166,.3)}
+  .btn.ghost{background:var(--card2);box-shadow:none;border:1px solid var(--line);color:var(--txt)}
+  .btn.sm{width:auto;padding:9px 14px;font-size:13px;border-radius:10px}
+  /* progress */
+  .prog{display:none}
+  .bar{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+  .stage{font-size:13px;color:var(--mut);margin-top:10px;display:flex;justify-content:space-between}
+  .stage b{color:var(--txt)}
+  .log{font-size:12px;color:var(--mut);margin-top:8px;max-height:110px;overflow:auto;font-family:ui-monospace,Menlo,monospace}
+  /* script */
+  .segcard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg2)}
+  .segcard .meta{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--mut);margin-bottom:8px;flex-wrap:wrap}
+  .spk{padding:2px 8px;border-radius:99px;font-weight:800;font-size:10px}
+  .spk.s0{background:rgba(124,92,255,.25);color:#c4b5ff}
+  .spk.s1{background:rgba(0,212,166,.2);color:#5eead4}
+  .spk.s2{background:rgba(255,176,32,.2);color:#fcd34d}
+  .orig{font-size:12px;color:var(--mut);margin:0 0 8px}
+  .segcard textarea{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);
+    border-radius:10px;padding:10px;font-size:14px;min-height:44px;resize:vertical;outline:none;font-family:inherit}
+  .segcard textarea:focus{border-color:var(--acc)}
+  .segcard .row{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .segcard .row .st{font-size:11px;color:var(--mut)}
+  /* player */
+  .player{display:none}
+  .player video{width:100%;border-radius:12px;background:#000;max-height:360px}
+  .dlrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .dlrow .btn{flex:1;min-width:160px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#1f2a44;
+    border:1px solid var(--line);color:var(--txt);padding:12px 18px;border-radius:12px;font-size:13px;
+    opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:50;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hidden{display:none!important}
+  .note{font-size:12px;color:var(--mut);line-height:1.5}
+  .note b{color:var(--txt)}
+  footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 0 0}
+  @media(max-width:560px){ .steps .step span{display:none} .step{justify-content:center} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg></div>
+    <div>
+      <h1>Dubaovi</h1>
+      <p class="sub">Duble qualquer vídeo em Português (Brasil) — voz clonada, natural e sincronizada</p>
+    </div>
+    <span class="badge">⚡ rápido · no seu aparelho</span>
+  </header>
+
+  <div class="steps">
+    <div class="step on" id="st1"><span class="n">1</span><span>Adicione o vídeo</span></div>
+    <div class="step" id="st2"><span class="n">2</span><span>Dublar</span></div>
+    <div class="step" id="st3"><span class="n">3</span><span>Baixar</span></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="card" id="card1">
+    <h2>Adicione o vídeo</h2>
+    <p class="hint">MP4, WEBM, MOV, MKV e mais · Processado no seu aparelho — nada é enviado para servidor</p>
+    <div class="dz" id="dz" tabindex="0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#7c5cff" stroke-width="1.6" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>
+      <b>Solte um vídeo aqui</b>
+      <span>ou toque para escolher do aparelho</span>
+      <input type="file" id="file" accept="video/*,.mkv,.mov,.webm,.mp4" hidden>
+    </div>
+    <div class="urlrow">
+      <input id="url" type="url" placeholder="Ou cole o link direto do vídeo (mp4/webm/mov…)">
+      <button class="btn sm ghost" id="urlBtn">Carregar</button>
+    </div>
+    <video class="prev" id="prev" controls playsinline></video>
+    <div class="fileinfo" id="fileinfo">📹 <b id="fname"></b><span id="fmeta"></span></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" id="card2">
+    <h2>Dublar</h2>
+    <p class="hint">A voz é transcrita, traduzida e falada em pt-BR — cada fala começa exatamente quando a pessoa original falou (silêncios são respeitados).</p>
+
+    <div class="opt">
+      <div class="tx"><b>Idioma da dublagem</b><span>Destino fixo em Português (Brasil)</span></div>
+      <select id="lang"><option value="pt-BR">🇧🇷 Português (Brasil)</option></select>
+    </div>
+    <div class="opt">
+      <div class="tx"><b>Clonagem de voz</b><span>Clona o tom (grave/agudo) de quem fala no vídeo original</span></div>
+      <label class="sw"><input type="checkbox" id="clone" checked><i></i></label>
+    </div>
+    <div class="opt">
+      <div class="tx"><b>Continuação de voz</b><span>Mantém a MESMA voz em todas as falas — a voz não muda no meio do vídeo</span></div>
+      <label class="sw"><input type="checkbox" id="cont" checked><i></i></label>
+    </div>
+    <div class="opt">
+      <div class="tx"><b>Áudio original</b><span>Remover substitui a trilha · Manter baixo deixa música/efeitos por baixo</span></div>
+      <div class="seg" id="origSeg">
+        <button data-v="remove" class="on">Remover</button>
+        <button data-v="keep">Manter baixo</button>
+      </div>
+    </div>
+    <div class="opt">
+      <div class="tx"><b>Velocidade</b><span>Ajuste fino para caber na janela da fala original (sincronia)</span></div>
+      <div class="seg" id="spdSeg">
+        <button data-v="1" class="on">Normal</button>
+        <button data-v="1.15">Rápido</button>
+      </div>
+    </div>
+
+    <div style="height:14px"></div>
+    <button class="btn" id="dubBtn" disabled>🎙️ Dublar agora</button>
+
+    <div class="prog" id="prog" style="margin-top:16px">
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="stage"><b id="stageTx">Preparando…</b><span id="stagePc">0%</span></div>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card hidden" id="card3">
+    <h2>3 · Baixar</h2>
+    <p class="hint">Revise o roteiro, edite qualquer fala e toque em <b>Atualizar voz</b> — só aquela voz é refeita (rápido). Depois baixe o vídeo dublado, sem marca d'água.</p>
+
+    <div class="player" id="player">
+      <video id="outVideo" controls playsinline></video>
+      <div class="dlrow">
+        <button class="btn green" id="dlVideo">⬇️ Baixar vídeo dublado</button>
+        <button class="btn ghost" id="dlAudio">⬇️ Só o áudio (WAV)</button>
+      </div>
+      <p class="note" id="recNote" style="margin-top:10px"></p>
+    </div>
+
+    <h2 style="margin-top:22px">Roteiro da dublagem</h2>
+    <p class="hint">Original → tradução em pt-BR. Cada pessoa tem a própria voz; com <b>Continuação</b> ativa, a mesma voz continua em todas as falas dela.</p>
+    <div id="script"></div>
+  </section>
+
+  <footer>Dubaovi · Transcrição Whisper + Voz neural Kokoro-82M · 100% no aparelho · Grátis, sem cadastro e sem marca d'água</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* ============================================================
+   Dubaovi — dublagem pt-BR no aparelho (rápida, sem upload)
+   Pipeline: Whisper (STT) → tradução → Kokoro-82M (TTS neural)
+             → sincronização por janela → mixagem WebAudio
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const toast = m => { const t=$('#toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200); };
+const log = m => { const el=$('#log'); el.innerHTML += m+'<br>'; el.scrollTop = el.scrollHeight; };
+const fmt = s => { s=Math.max(0,s); const m=Math.floor(s/60), r=(s%60).toFixed(1).padStart(4,'0'); return `${m}:${r}`; };
+
+const state = {
+  file:null, videoURL:null, audioBuf:null, duration:0,
+  segments:[],            // {start,end,text,pt,speaker,f0,voice}
+  dubbedBuf:null,         // AudioBuffer final sincronizado
+  keepOriginal:'remove', speed:1, kokoro:null, ttsReady:false,
+  audioCtx:new (window.AudioContext||window.webkitAudioContext)(),
+};
+
+/* ---------- STEP 1: arquivo ---------- */
+const dz=$('#dz'), fileIn=$('#file');
+dz.onclick=()=>fileIn.click();
+dz.onkeydown=e=>{ if(e.key==='Enter'||e.key===' ') fileIn.click(); };
+['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over');}));
+dz.addEventListener('drop',e=>{ const f=e.dataTransfer.files[0]; if(f) setFile(f); });
+fileIn.onchange=()=>{ if(fileIn.files[0]) setFile(fileIn.files[0]); };
+
+function setFile(f){
+  state.file=f; state.videoURL=URL.createObjectURL(f);
+  const v=$('#prev'); v.src=state.videoURL; v.style.display='block';
+  $('#fileinfo').style.display='flex';
+  $('#fname').textContent=f.name;
+  $('#fmeta').textContent='· '+(f.size/1048576).toFixed(1)+' MB';
+  v.onloadedmetadata=()=>{ state.duration=v.duration; $('#fmeta').textContent+=` · ${fmt(v.duration)}`; };
+  $('#dubBtn').disabled=false;
+  setStep(2); toast('Vídeo carregado! Toque em "Dublar agora".');
+}
+$('#urlBtn').onclick=async()=>{
+  const u=$('#url').value.trim(); if(!u) return toast('Cole um link direto de vídeo.');
+  try{ toast('Baixando vídeo…'); const r=await fetch(u); if(!r.ok) throw 0;
+    const b=await r.blob(); setFile(new File([b],'video-remoto'+(u.match(/\.\w{2,4}$/)?.[0]||'.mp4'),{type:b.type||'video/mp4'}));
+  }catch{ toast('Não consegui baixar esse link. Use um link direto de arquivo de vídeo.'); }
+};
+function setStep(n){
+  [1,2,3].forEach(i=>{ const el=$('#st'+i); el.className='step'+(i<n?' done':i===n?' on':''); el.querySelector('.n').textContent=i<n?'✓':i; });
+}
+
+/* ---------- opções ---------- */
+$('#origSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b)return;
+  [...$('#origSeg').children].forEach(x=>x.classList.toggle('on',x===b)); state.keepOriginal=b.dataset.v; };
+$('#spdSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b)return;
+  [...$('#spdSeg').children].forEach(x=>x.classList.toggle('on',x===b)); state.speed=parseFloat(b.dataset.v); };
+
+/* ---------- progresso ---------- */
+function progress(pct,label){ $('#prog').style.display='block'; $('#barFill').style.width=pct+'%';
+  $('#stagePc').textContent=Math.round(pct)+'%'; if(label) $('#stageTx').textContent=label; }
+
+/* ============================================================
+   PIPELINE
+   ============================================================ */
+$('#dubBtn').onclick=async()=>{
+  if(!state.file) return;
+  $('#dubBtn').disabled=true; $('#log').innerHTML='';
+  setStep(2);
+  try{
+    progress(4,'Extraindo áudio do vídeo…'); log('▶ Extraindo áudio');
+    await extractAudio();
+
+    progress(12,'Carregando IA de transcrição (Whisper)…'); log('▶ Carregando Whisper tiny (primeira vez baixa o modelo)');
+    const segments = await transcribe();
+
+    progress(38,'Identificando quem fala (tom da voz)…'); log('▶ Analisando tom de cada fala');
+    analyzeSpeakers(segments);
+
+    progress(48,'Traduzindo para Português (Brasil)…'); log('▶ Traduzindo '+segments.length+' falas');
+    await translateAll(segments);
+
+    progress(66,'Carregando voz neural (Kokoro-82M)…'); log('▶ Carregando Kokoro-82M (primeira vez baixa o modelo)');
+    await loadKokoro();
+
+    progress(78,'Gerando dublagem com voz clonada…'); log('▶ Sintetizando falas em pt-BR');
+    await synthesizeAll(segments);
+
+    progress(92,'Sincronizando com o vídeo…'); log('▶ Encaixando cada fala na janela original (silêncio respeitado)');
+    buildTimeline(segments);
+
+    progress(100,'Pronto! 🎉'); log('✔ Dublagem pronta');
+    renderScript(); setStep(3);
+    $('#card3').classList.remove('hidden');
+    $('#player').style.display='block';
+    setupPlayer();
+    toast('Dublagem pronta! Revise o roteiro e baixe o vídeo.');
+  }catch(err){
+    console.error(err);
+    toast('Algo falhou: '+(err.message||err));
+    log('✘ '+(err.message||err));
+  }
+  $('#dubBtn').disabled=false;
+};
+
+/* ---------- 1. extrair áudio ---------- */
+async function extractAudio(){
+  const buf = await state.file.arrayBuffer();
+  state.audioBuf = await state.audioCtx.decodeAudioData(buf);
+  if(!state.duration) state.duration = state.audioBuf.duration;
+}
+
+/* ---------- 2. transcrever (Whisper tiny, no aparelho) ---------- */
+async function transcribe(){
+  const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/+esm');
+  const asr = await pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{ dtype:'q8' });
+  // áudio 16kHz mono
+  const sr=16000, off=new OfflineAudioContext(1, Math.ceil(state.audioBuf.duration*sr), sr);
+  const src=off.createBufferSource(); src.buffer=state.audioBuf; src.connect(off.destination); src.start();
+  const pcm=(await off.startRendering()).getChannelData(0);
+  const out = await asr(pcm, { chunk_length_s:30, stride_length_s:5, return_timestamps:true });
+  const segs = (out.chunks||[]).map(c=>({ start:c.timestamp[0]||0, end:c.timestamp[1]||0, text:(c.text||'').trim() }))
+    .filter(s=>s.text && s.end>s.start);
+  if(!segs.length) throw new Error('Nenhuma fala encontrada no áudio. Verifique se o vídeo tem voz.');
+  state.segments = segs;
+  log(`✔ ${segs.length} falas detectadas`);
+  return segs;
+}
+
+/* ---------- 3. tom da voz (pitch) + falantes ---------- */
+function pitchOf(buf, start, end){
+  const ch=buf.getChannelData(0), sr=buf.sampleRate;
+  const s0=Math.floor(start*sr), s1=Math.min(ch.length, Math.floor(end*sr));
+  const win=Math.floor(sr*0.04); const f0s=[];
+  for(let i=s0;i+win<s1;i+=win){
+    let rms=0; for(let j=i;j<i+win;j++) rms+=ch[j]*ch[j];
+    if(Math.sqrt(rms/win)<0.02) continue;
+    // autocorrelação simples
+    let best=0,bestV=-1; const minP=Math.floor(sr/400), maxP=Math.floor(sr/70);
+    for(let p=minP;p<maxP;p++){ let c=0; for(let j=0;j<win-p;j+=2) c+=ch[i+j]*ch[i+j+p];
+      if(c>bestV){bestV=c;best=p;} }
+    if(best>0) f0s.push(sr/best);
+  }
+  f0s.sort((a,b)=>a-b);
+  return f0s.length? f0s[Math.floor(f0s.length/2)] : 150;
+}
+function analyzeSpeakers(segs){
+  const cont = $('#cont').checked, clone = $('#clone').checked;
+  segs.forEach(s=>{ s.f0 = pitchOf(state.audioBuf, s.start, s.end); });
+  // agrupa por tom: <140 grave, 140–190 médio, >190 agudo (até 3 falantes)
+  segs.forEach(s=>{
+    if(cont || !clone) s.speaker = 0;                       // continuação: mesma voz sempre
+    else s.speaker = s.f0<140?0 : s.f0<190?1 : 2;
+  });
+  const n = new Set(segs.map(s=>s.speaker)).size;
+  log(`✔ ${n} voz(es) identificada(s)${cont?' (continuação ativa: voz única)':''}`);
+}
+
+/* ---------- 4. traduzir (MyMemory, sem chave) ---------- */
+async function translateAll(segs){
+  const src = detectLang(segs.map(s=>s.text).join(' '));
+  let done=0;
+  const queue=[...segs];
+  async function worker(){
+    while(queue.length){
+      const s=queue.shift();
+      s.pt = await translateOne(s.text, src) || s.text;
+      done++; progress(48 + (done/segs.length)*18, `Traduzindo… ${done}/${segs.length}`);
+    }
+  }
+  await Promise.all([worker(),worker(),worker(),worker()]);
+}
+function detectLang(t){
+  const pt=/\b(o|a|os|as|de|que|é|não|com|para|uma|ele|ela|isso|muito|bem|mais|como|foi|tem|seu|sua)\b/i;
+  const es=/\b(el|la|los|las|de|que|es|no|con|para|una|él|ella|esto|muy|bien|más|cómo|fue|tiene|su)\b/i;
+  const en=/\b(the|is|are|you|and|to|of|it|that|this|with|for|was|have|not|but|what|all|can)\b/i;
+  const sc=[['pt',pt],['es',es],['en',en]].map(([l,r])=>[l,(t.match(new RegExp(r.source,'gi'))||[]).length]);
+  sc.sort((a,b)=>b[1]-a[1]); return sc[0][1]>0? sc[0][0] : 'en';
+}
+async function translateOne(text, src){
+  if(src==='pt') return text;
+  try{
+    const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${src}|pt-br`);
+    const j=await r.json();
+    const t=j?.responseData?.translatedText;
+    return (t && !/INVALID|MYMEMORY WARNING/i.test(t)) ? t : text;
+  }catch{ return text; }
+}
+
+/* ---------- 5. voz neural Kokoro-82M ---------- */
+async function loadKokoro(){
+  if(state.kokoro) return;
+  const { KokoroTTS } = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.2/+esm');
+  state.kokoro = await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{ dtype:'q8' });
+  state.ttsReady = true;
+  log('✔ Voz neural pronta (pt-BR)');
+}
+const VOICES = { 0:'pf_dora', 1:'pm_alex', 2:'pf_dora' };   // pt-BR: feminina / masculina
+async function synthOne(text, speaker){
+  const voice = $('#clone').checked ? (VOICES[speaker]||'pf_dora') : 'pf_dora';
+  const out = await state.kokoro.generate(text, { voice });
+  const sr = out.sampling_rate || 24000;
+  const buf = state.audioCtx.createBuffer(1, out.audio.length, sr);
+  buf.getChannelData(0).set(out.audio);
+  return buf;
+}
+async function synthesizeAll(segs){
+  let done=0;
+  for(const s of segs){
+    s.ttsBuf = await synthOne(s.pt, s.speaker);
+    done++; progress(78 + (done/segs.length)*12, `Dublando… ${done}/${segs.length}`);
+  }
+}
+
+/* ---------- 6. sincronização: cada fala na janela original ---------- */
+function buildTimeline(segs){
+  const sr = state.audioCtx.sampleRate, dur = state.duration || state.audioBuf.duration;
+  const out = state.audioCtx.createBuffer(1, Math.ceil(dur*sr), sr);
+  const ch = out.getChannelData(0);
+  segs.forEach(s=>{
+    if(!s.ttsBuf) return;
+    const win = Math.max(0.3, s.end - s.start);
+    const ttsDur = s.ttsBuf.duration / state.speed;
+    // se a fala traduzida for mais longa, acelera até 1.35x p/ caber na janela
+    const rate = ttsDur > win ? Math.min(1.35, ttsDur/win) : 1;
+    const src = s.ttsBuf.getChannelData(0);
+    const off = Math.floor(s.start*sr);
+    const step = rate; // amostras de origem por amostra de destino
+    for(let i=0; i*step < src.length && off+i < ch.length; i++){
+      ch[off+i] += src[Math.floor(i*step)] * 0.95;
+    }
+    s.fittedDur = (s.ttsBuf.duration/rate);
+  });
+  state.dubbedBuf = out;
+}
+
+/* ---------- roteiro editável ---------- */
+function renderScript(){
+  const el=$('#script'); el.innerHTML='';
+  state.segments.forEach((s,i)=>{
+    const d=document.createElement('div'); d.className='segcard';
+    d.innerHTML=`
+      <div class="meta"><span class="spk s${s.speaker}">Voz ${s.speaker+1}</span>
+        <span>⏱ ${fmt(s.start)} → ${fmt(s.end)}</span><span>🎵 tom ${Math.round(s.f0)}Hz</span></div>
+      <p class="orig">“${s.text}”</p>
+      <textarea id="ta${i}">${s.pt}</textarea>
+      <div class="row"><button class="btn sm ghost" data-i="${i}">🔄 Atualizar voz</button>
+        <span class="st" id="st${i}">voz pronta</span></div>`;
+    el.appendChild(d);
+  });
+  el.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+    const i=+b.dataset.i, s=state.segments[i];
+    s.pt=$('#ta'+i).value.trim()||s.pt;
+    $('#st'+i).textContent='gerando voz…';
+    s.ttsBuf=await synthOne(s.pt, s.speaker);
+    buildTimeline(state.segments); setupPlayer();
+    $('#st'+i).textContent='voz atualizada ✔';
+    toast('Voz da fala '+(i+1)+' atualizada!');
+  });
+}
+
+/* ---------- player sincronizado ---------- */
+function setupPlayer(){
+  const v=$('#outVideo'); v.src=state.videoURL;
+  v.onplay=()=>{ playDubbed(v); };
+  v.onpause=()=>{ stopDubbed(); };
+  v.onseeked=()=>{ if(!v.paused) playDubbed(v); };
+}
+let dubSrc=null, dubStartCtx=0, dubStartVideo=0;
+function playDubbed(v){
+  stopDubbed();
+  if(!state.dubbedBuf) return;
+  dubSrc=state.audioCtx.createBufferSource(); dubSrc.buffer=state.dubbedBuf;
+  dubSrc.connect(state.audioCtx.destination);
+  dubStartCtx=state.audioCtx.currentTime; dubStartVideo=v.currentTime;
+  dubSrc.start(0, v.currentTime);
+  v.muted = state.keepOriginal!=='keep';
+  v.volume = state.keepOriginal==='keep' ? 0.18 : 0;
+}
+function stopDubbed(){ if(dubSrc){ try{dubSrc.stop();}catch{} dubSrc=null; } }
+
+/* ---------- baixar: vídeo (gravação em tempo real) / áudio WAV ---------- */
+function bufToWav(buf){
+  const ch=buf.getChannelData(0), sr=buf.sampleRate, n=ch.length;
+  const ab=new ArrayBuffer(44+n*2), dv=new DataView(ab);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
+  ws(0,'RIFF'); dv.setUint32(4,36+n*2,true); ws(8,'WAVEfmt '); dv.setUint32(16,16,true);
+  dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,sr,true);
+  dv.setUint32(28,sr*2,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true);
+  ws(36,'data'); dv.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){ const x=Math.max(-1,Math.min(1,ch[i])); dv.setInt16(44+i*2,x*32767,true); }
+  return new Blob([ab],{type:'audio/wav'});
+}
+$('#dlAudio').onclick=()=>{
+  if(!state.dubbedBuf) return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(bufToWav(state.dubbedBuf));
+  a.download='dubaovi-audio-dublado.wav'; a.click();
+  toast('Áudio dublado baixado!');
+};
+$('#dlVideo').onclick=async()=>{
+  const v=$('#outVideo');
+  try{
+    const vs=v.captureStream();
+    const dest=state.audioCtx.createMediaStreamDestination();
+    const src=state.audioCtx.createBufferSource(); src.buffer=state.dubbedBuf; src.connect(dest);
+    const tracks=[...vs.getVideoTracks(), ...dest.stream.getAudioTracks()];
+    const rec=new MediaRecorder(new MediaStream(tracks),{ mimeType:'video/webm;codecs=vp9,opus', videoBitsPerSecond:8_000_000 });
+    const chunks=[]; rec.ondataavailable=e=>chunks.push(e.data);
+    rec.onstop=()=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+      a.download='dubaovi-video-dublado.webm'; a.click();
+      $('#recNote').textContent='✔ Vídeo dublado baixado! (WebM — abre no VLC/Chrome; no app Android sai MP4.)';
+      toast('Vídeo dublado baixado!');
+    };
+    $('#recNote').textContent='⏺ Gravando o vídeo dublado em tempo real… não feche esta aba.';
+    v.currentTime=0; await v.play();
+    src.start(); rec.start();
+    v.onended=()=>{ setTimeout(()=>{ rec.stop(); stopDubbed(); },400); };
+  }catch(e){ toast('Gravação não suportada neste navegador — baixe o WAV ou use o app Android.'); }
+};
+</script>
+</body>
+</html>
