@@ -25,8 +25,25 @@ jobs:
           gradle --version
 
       - name: Build debug APK
+        id: build
+        continue-on-error: true
         working-directory: android
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          gradle :app:assembleDebug --no-daemon --stacktrace > /tmp/build.log 2>&1
+          echo "gradle exit=$?" >> /tmp/build.log
+          tail -n 5 /tmp/build.log
+
+      - name: Report build error (annotations)
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "::error::BUILD FAILED — últimos erros:"
+          grep -E "error:|e: |FAILED|What went wrong|Unresolved|Execution failed" /tmp/build.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+          echo "---- tail ----"
+          tail -n 25 /tmp/build.log | while IFS= read -r line; do echo "::error::$line"; done
+
+      - name: Fail if build failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
